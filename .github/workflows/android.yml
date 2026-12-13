@@ -1,1 +1,45 @@
-.github/workflows/android.yml
+
+name: Bogaz Jet APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Java kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Android araçlarını kur
+        uses: android-actions/setup-android@v3
+
+      - name: Projeyi bul
+        run: |
+          mkdir -p project
+          unzip -o "*.zip" -d project
+          find project -name settings.gradle -exec dirname {} \; | head -1 > project_path.txt
+
+      - name: APK derle
+        run: |
+          cd "$(cat project_path.txt)"
+          gradle assembleDebug
+
+      - name: APK dosyasını kaydet
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bogaz-Jet-APK
+          path: "**/app/build/outputs/apk/debug/*.apk"
+          
